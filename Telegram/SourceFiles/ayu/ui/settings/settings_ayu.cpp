@@ -1741,6 +1741,27 @@ void SetupCustomization(not_null<Ui::VerticalLayout*> container,
 	SetupFonts(container, controller);
 }
 
+void SetupDownloads(not_null<Ui::VerticalLayout *> container) {
+	auto settings = &AyuSettings::getInstance();
+
+	AddSubsectionTitle(container, tr::lng_downloads_section());
+
+	AddButtonWithIcon(container, tr::ayu_DownloadsSettingsSavetoChatFolders(), st::settingsButtonNoIcon)
+			->toggleOn(rpl::single(settings->saveToFoldersByChat))
+			->toggledValue() |
+		rpl::filter([=](bool enabled) { return (enabled != settings->saveToFoldersByChat); }) |
+		start_with_next(
+			[=](bool enabled)
+			{
+				settings->set_saveToFoldersByChat(enabled);
+				AyuSettings::save();
+			},
+			container->lifetime());
+
+	AddSkip(container);
+	AddDividerText(container, tr::ayu_DownloadsSettingsSavetoChatFoldersAbout());
+}
+
 void SetupAyuGramSettings(not_null<Ui::VerticalLayout*> container,
 						  not_null<Window::SessionController*> controller) {
 	AddSkip(container);
@@ -1766,8 +1787,12 @@ void SetupAyuGramSettings(not_null<Ui::VerticalLayout*> container,
 
 	AddSkip(container);
 	SetupCustomization(container, controller);
+
 	AddSkip(container);
 	AddDividerText(container, tr::ayu_SettingsCustomizationHint());
+
+	AddSkip(container);
+	SetupDownloads(container);
 
 	AddSkip(container);
 	SetupWebviewSettings(container);
